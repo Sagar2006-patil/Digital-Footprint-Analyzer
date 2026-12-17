@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Footprint Risk Scanner</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark"><span class="mark-dot"></span><h1>Digital Footprint Analyzer</h1></div>
+    <p class="lede">Look up an email against a demo dataset of platform logins, and see its exposure tier — computed live by k-means clustering over breach history, 2FA coverage, and account sensitivity.</p>
+
+    <form id="lookupForm">
+      <input type="text" id="emailInput" placeholder="try: alex.rivera92@gmail.com" autocomplete="off" spellcheck="false">
+      <button type="submit">Scan</button>
+    </form>
+    <div class="chip-row" id="chipRow"></div>
+    <div class="error-box" id="errorBox"></div>
+    <div class="restore-row" id="restoreRow"><span id="restoreText"></span> <button type="button" id="restoreBtn">↺ restore deleted data</button></div>
+
+    <div class="add-toggle">
+      <button type="button" class="link note" id="toggleAdd" style="text-decoration:underline;background:none;border:none;color:var(--signal);cursor:pointer;font-family:inherit;">+ add your own entry to the dataset</button>
+    </div>
+    <div class="add-panel" id="addPanel">
+      <label>Email</label>
+      <input type="text" id="addEmail" placeholder="name@example.com">
+      <label>Display name (optional)</label>
+      <input type="text" id="addName" placeholder="Jane Doe">
+      <label>Platforms — one per line, format: Name, category, breached(y/n), 2fa(y/n)</label>
+      <textarea id="addPlatforms" placeholder="Instagram, social, n, n&#10;Chase Bank, finance, n, y"></textarea>
+      <p class="hint">Categories: social, finance, shopping, entertainment, dev, professional, dating, health, cloud, gaming</p>
+      <button class="save-btn" id="saveEntry">Add to dataset</button>
+      <p class="save-msg" id="saveMsg">Added — stored locally in your browser for this dataset.</p>
+    </div>
+  </header>
+
+  <div class="result" id="result">
+    <div class="r-email" id="rEmail"></div>
+    <div class="r-name" id="rName"></div>
+    <div id="rTier"></div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">Total platforms</div>
+        <div class="metric-val" id="mTotal"></div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Breached accounts</div>
+        <div class="metric-val" id="mBreach"></div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="mBreachBar"></div></div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">No 2FA</div>
+        <div class="metric-val" id="m2fa"></div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="m2faBar"></div></div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Sensitive-category accounts</div>
+        <div class="metric-val" id="mSens"></div>
+        <div class="metric-bar"><div class="metric-bar-fill" id="mSensBar"></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">RISK REPORT</div>
+      <div class="report-controls">
+        <button type="button" id="riskOnlyBtn" class="filter-btn">⚠ Show where my data is at risk</button>
+        <button type="button" id="pdfBtn" class="pdf-btn">⬇ Download PDF report</button>
+        <button type="button" id="deleteBtn" class="del-btn">🗑 Delete data</button>
+      </div>
+      <div class="select-bar" id="selectBar">
+        <span class="sel-count" id="selCount">0 selected</span>
+        <button type="button" class="sbtn" id="selAllBtn">Select all</button>
+        <button type="button" class="sbtn danger" id="selDelBtn" disabled>Delete selected</button>
+        <button type="button" class="sbtn" id="selCancelBtn">Cancel</button>
+      </div>
+      <div id="reportGroups"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">CLUSTER CONTEXT</div>
+      <div class="cluster-note" id="clusterNote"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">CLUSTER VISUALIZATION</div>
+      <div class="cv-wrap" id="clusterViz"></div>
+    </div>
+  </div>
+
+  <footer>
+    Risk tiers are assigned by unsupervised k-means clustering (k=3) run fresh in your browser on every dataset change — not a lookup table. All data lives only in this page and your browser's local storage; nothing is transmitted anywhere.
+  </footer>
+</div>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/platform-risk.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/clustering.js"></script>
+<script src="js/visualization.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/delete.js"></script>
+<script src="js/render-result.js"></script>
+<script src="js/pdf-report.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
